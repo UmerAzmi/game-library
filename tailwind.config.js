@@ -10,6 +10,7 @@ export default {
         card: 'rgb(var(--bg-card-rgb) / <alpha-value>)',
         elevated: 'rgb(var(--bg-elevated-rgb) / <alpha-value>)',
         line: 'rgb(var(--border-line-rgb) / <alpha-value>)',
+        'line-strong': 'rgb(var(--border-line-strong-rgb) / <alpha-value>)',
         fg: 'rgb(var(--fg-rgb) / <alpha-value>)',
         muted: 'rgb(var(--fg-muted-rgb) / <alpha-value>)',
         accent: 'rgb(var(--color-accent-rgb) / <alpha-value>)',

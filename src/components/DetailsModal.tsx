@@ -9,17 +9,19 @@ import {
   WifiOff,
   Calendar,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { GitHubIcon } from './GitHubIcon';
-import { motion } from 'motion/react';
+import { Tooltip } from './Tooltip';
 import type { CatalogItem } from '../types';
 
 interface DetailsModalProps {
   item: CatalogItem;
   onClose: () => void;
   onPlay: (item: CatalogItem) => void;
+  onCopied: (title: string) => void;
 }
 
-export function DetailsModal({ item, onClose, onPlay }: DetailsModalProps) {
+export function DetailsModal({ item, onClose, onPlay, onCopied }: DetailsModalProps) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -41,6 +43,7 @@ export function DetailsModal({ item, onClose, onPlay }: DetailsModalProps) {
     try {
       await navigator.clipboard.writeText(item.liveUrl);
       setCopied(true);
+      onCopied(item.shortTitle);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       // Clipboard API may fail on restricted origins
@@ -52,6 +55,7 @@ export function DetailsModal({ item, onClose, onPlay }: DetailsModalProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
       onClick={onClose}
       className="fixed inset-0 z-40 flex items-end justify-center bg-black/65 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
@@ -59,39 +63,48 @@ export function DetailsModal({ item, onClose, onPlay }: DetailsModalProps) {
       aria-label={`${item.title} details`}
     >
       <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        initial={{ opacity: 0, y: 28, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 24, scale: 0.98 }}
-        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        exit={{ opacity: 0, y: 20, scale: 0.96 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
         onClick={(e) => e.stopPropagation()}
         className="relative max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl border border-line bg-card p-6 shadow-2xl sm:rounded-3xl"
       >
         {/* Top accent line */}
         <div
+          aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
           style={{
             background: `linear-gradient(90deg, transparent, rgb(${item.accentRgb}), transparent)`,
           }}
         />
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition-colors hover:text-fg"
-          aria-label="Close details"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        <div className="absolute right-4 top-4">
+          <Tooltip label="Close (Esc)" side="bottom">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              onClick={onClose}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-elevated text-muted transition-colors hover:border-line-strong hover:text-fg"
+              aria-label="Close details"
+            >
+              <X className="h-4 w-4" />
+            </motion.button>
+          </Tooltip>
+        </div>
 
-        <div className="flex items-center gap-4 pr-10">
-          <div
+        <div className="flex items-center gap-4 pr-12">
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 24 }}
             className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-ink"
             style={{
               boxShadow: `0 10px 26px -10px rgba(${item.accentRgb}, 0.55)`,
             }}
           >
             <img src={item.icon} alt={`${item.title} icon`} className="h-full w-full object-cover" />
-          </div>
+          </motion.div>
           <div>
             <span
               className="inline-flex items-center rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider"
@@ -132,15 +145,18 @@ export function DetailsModal({ item, onClose, onPlay }: DetailsModalProps) {
             {item.kind === 'game' ? 'Modes & Highlights' : 'Features'}
           </h4>
           <ul className="mt-2.5 space-y-2">
-            {item.features.map((feat) => {
+            {item.features.map((feat, idx) => {
               const splitIdx = feat.indexOf(' - ');
               const hasLabel = splitIdx !== -1;
               const label = hasLabel ? feat.slice(0, splitIdx) : feat;
               const rest = hasLabel ? feat.slice(splitIdx + 3) : '';
               return (
-                <li
+                <motion.li
                   key={feat}
-                  className="flex items-start gap-2.5 rounded-xl border border-line/70 bg-surface/60 px-3 py-2 text-xs leading-relaxed text-fg/90"
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.04 + idx * 0.025, duration: 0.22 }}
+                  className="flex items-start gap-2.5 rounded-xl border border-line/70 bg-surface/65 px-3 py-2 text-xs leading-relaxed text-fg/90"
                 >
                   <span
                     className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
@@ -150,54 +166,81 @@ export function DetailsModal({ item, onClose, onPlay }: DetailsModalProps) {
                     <strong className="font-semibold text-fg">{label}</strong>
                     {rest ? <span className="text-muted"> - {rest}</span> : null}
                   </span>
-                </li>
+                </motion.li>
               );
             })}
           </ul>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.97 }}
             onClick={() => {
               onClose();
               onPlay(item);
             }}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#05080b] transition-transform hover:brightness-110 active:scale-[0.98]"
+            className="play-btn-sheen relative inline-flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-2.5 text-sm font-bold text-[#05080b] transition-all hover:brightness-110"
             style={{ backgroundColor: item.accentHex }}
           >
             <Play className="h-4 w-4 fill-current" />
             {item.kind === 'game' ? 'Play Now' : 'Launch'}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.95 }}
             onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-xs font-semibold text-fg transition-colors hover:bg-surface"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-xs font-semibold text-fg transition-colors hover:border-line-strong hover:bg-surface"
           >
-            {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Link2 className="h-4 w-4" />}
-            {copied ? 'Copied' : 'Copy link'}
-          </button>
+            <AnimatePresence mode="wait" initial={false}>
+              {copied ? (
+                <motion.span
+                  key="check"
+                  initial={{ scale: 0.5, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.5, opacity: 0 }}
+                  className="inline-flex items-center gap-1.5 text-emerald-400"
+                >
+                  <Check className="h-4 w-4" />
+                  Copied
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="link"
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <Link2 className="h-4 w-4" />
+                  Copy link
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
 
-          <a
+          <motion.a
+            whileTap={{ scale: 0.95 }}
             href={item.liveUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-xs font-semibold text-fg transition-colors hover:bg-surface"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-xs font-semibold text-fg transition-colors hover:border-line-strong hover:bg-surface"
           >
             <ExternalLink className="h-4 w-4" />
             Open
-          </a>
+          </motion.a>
 
-          <a
+          <motion.a
+            whileTap={{ scale: 0.95 }}
             href={item.repoUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-xs font-semibold text-fg transition-colors hover:bg-surface"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated px-3.5 py-2.5 text-xs font-semibold text-fg transition-colors hover:border-line-strong hover:bg-surface"
           >
             <GitHubIcon className="h-4 w-4" />
             Repo
-          </a>
+          </motion.a>
         </div>
       </motion.div>
     </motion.div>

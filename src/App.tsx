@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, Star, X, Gamepad2, AppWindow, Layers, Globe } from 'lucide-react';
-import { GitHubIcon } from './components/GitHubIcon';
-import { AnimatePresence } from 'motion/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Search, Star, X, Gamepad2, AppWindow, Layers, Globe, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { CATALOG_ITEMS, OWNER } from './data/catalog';
 import { Header } from './components/Header';
 import { ItemCard } from './components/ItemCard';
 import { EmbeddedPlayer } from './components/EmbeddedPlayer';
 import { DetailsModal } from './components/DetailsModal';
+import { GitHubIcon } from './components/GitHubIcon';
+import { SortMenu, type SortOption } from './components/SortMenu';
+import { ToastStack, type ToastMessage, type ToastTone } from './components/Toast';
 import type { CatalogItem, LibraryPrefs } from './types';
 
 type FilterTab = 'all' | 'game' | 'app' | 'favorites';
@@ -56,9 +58,24 @@ export function App() {
 
   const [prefs, setPrefs] = useState<LibraryPrefs>(loadPrefs);
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
+  const [sortBy, setSortBy] = useState<SortOption>('default');
   const [query, setQuery] = useState('');
   const [playingItem, setPlayingItem] = useState<CatalogItem | null>(null);
   const [detailsItem, setDetailsItem] = useState<CatalogItem | null>(null);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const toastIdRef = useRef(0);
+
+  const pushToast = useCallback((text: string, tone: ToastTone = 'info') => {
+    const id = ++toastIdRef.current;
+    setToasts((prev) => [...prev.slice(-2), { id, text, tone }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 2400);
+  }, []);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -74,7 +91,7 @@ export function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#06080b' : '#f1f3f7');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#07090e' : '#f4f6fa');
     }
   }, [theme]);
 
@@ -154,17 +171,29 @@ export function App() {
     }
   }, []);
 
-  const handleToggleFavorite = useCallback((id: string) => {
-    setPrefs((prev) => {
-      const exists = prev.favorites.includes(id);
-      return {
-        ...prev,
-        favorites: exists
-          ? prev.favorites.filter((fav) => fav !== id)
-          : [...prev.favorites, id],
-      };
-    });
-  }, []);
+  const handleToggleFavorite = useCallback(
+    (id: string) => {
+      const target = CATALOG_ITEMS.find((i) => i.id === id);
+      setPrefs((prev) => {
+        const exists = prev.favorites.includes(id);
+        if (target) {
+          pushToast(
+            exists
+              ? `Removed ${target.shortTitle} from favorites`
+              : `Added ${target.shortTitle} to favorites`,
+            exists ? 'info' : 'success'
+          );
+        }
+        return {
+          ...prev,
+          favorites: exists
+            ? prev.favorites.filter((fav) => fav !== id)
+            : [...prev.favorites, id],
+        };
+      });
+    },
+    [pushToast]
+  );
 
   const counts = useMemo(() => {
     const games = CATALOG_ITEMS.filter((i) => i.kind === 'game').length;
@@ -182,7 +211,7 @@ export function App() {
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return CATALOG_ITEMS.filter((item) => {
+    const list = CATALOG_ITEMS.filter((item) => {
       if (activeTab === 'game' && item.kind !== 'game') return false;
       if (activeTab === 'app' && item.kind !== 'app') return false;
       if (activeTab === 'favorites' && !prefs.favorites.includes(item.id)) return false;
@@ -200,7 +229,26 @@ export function App() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [activeTab, query, prefs.favorites]);
+
+    if (sortBy === 'alpha') {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (sortBy === 'recent') {
+      return [...list].sort((a, b) => {
+        const ta = prefs.lastPlayed[a.id] ? Date.parse(prefs.lastPlayed[a.id]) : 0;
+        const tb = prefs.lastPlayed[b.id] ? Date.parse(prefs.lastPlayed[b.id]) : 0;
+        return tb - ta;
+      });
+    }
+    if (sortBy === 'favorites') {
+      return [...list].sort((a, b) => {
+        const fa = prefs.favorites.includes(a.id) ? 1 : 0;
+        const fb = prefs.favorites.includes(b.id) ? 1 : 0;
+        return fb - fa;
+      });
+    }
+    return list;
+  }, [activeTab, query, sortBy, prefs.favorites, prefs.lastPlayed]);
 
   const tabs: { id: FilterTab; label: string; count: number; icon: React.ReactNode }[] = [
     { id: 'all', label: 'All', count: counts.all, icon: <Layers className="h-3.5 w-3.5" /> },
@@ -211,173 +259,228 @@ export function App() {
 
   return (
     <div className="subtle-grid flex min-h-screen flex-col">
-      <Header
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        totalCount={CATALOG_ITEMS.length}
-      />
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <Header
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          totalCount={CATALOG_ITEMS.length}
+        />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
-        {/* Hero */}
-        <section className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-indigo-400">
-            Playable Hub
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-fg sm:text-5xl">
-            Games &amp; Apps
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-            Every game and app built by {OWNER.name}, attached in one place. Launch anything right
-            here or open it standalone to install offline.
-          </p>
-        </section>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+          {/* Hero */}
+          <section className="relative max-w-2xl">
+            <div
+              aria-hidden="true"
+              className="hero-aura pointer-events-none absolute -top-10 left-1/3 -z-10 h-44 w-72 rounded-full bg-accent/15 blur-3xl"
+            />
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-accent"
+            >
+              <Sparkles className="h-3 w-3" />
+              Playable Hub
+            </motion.p>
+            <motion.h1
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.38, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-3 font-display text-3xl font-bold tracking-tight text-fg sm:text-5xl"
+            >
+              Games &amp; Apps
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.38, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-3 text-sm leading-relaxed text-muted sm:text-base"
+            >
+              A curated shelf of browser games and apps. Launch anything right here or open it
+              standalone to install offline.
+            </motion.p>
+          </section>
 
-        {/* Controls: Search + Filter tabs */}
-        <section className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter library">
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
-                    isActive
-                      ? 'border-indigo-500/50 bg-indigo-500/15 text-fg shadow-sm'
-                      : 'border-line bg-card/80 text-muted hover:bg-elevated hover:text-fg'
-                  }`}
-                >
-                  {tab.icon}
-                  <span>{tab.label}</span>
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
-                      isActive ? 'bg-indigo-500/25 text-indigo-300' : 'bg-surface text-muted'
+          {/* Controls: Segmented Filter Tabs + Search + Sort */}
+          <motion.section
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8 flex flex-col gap-3 sm:mt-10 lg:flex-row lg:items-center lg:justify-between"
+          >
+            <div
+              className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-card/85 p-1 backdrop-blur-md"
+              role="tablist"
+              aria-label="Filter library"
+            >
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 ${
+                      isActive ? 'text-fg' : 'text-muted hover:text-fg'
                     }`}
                   >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search games or apps..."
-              aria-label="Search games or apps"
-              className="w-full rounded-xl border border-line bg-card py-2 pl-9 pr-8 text-sm text-fg placeholder:text-muted/80 focus:border-indigo-500/60 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-muted hover:text-fg"
-                aria-label="Clear search"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-        </section>
-
-        {/* Grid */}
-        <section className="mt-6">
-          {filteredItems.length > 0 ? (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <AnimatePresence mode="popLayout">
-                {filteredItems.map((item, idx) => (
-                  <ItemCard
-                    key={item.id}
-                    item={item}
-                    index={idx}
-                    isFavorite={prefs.favorites.includes(item.id)}
-                    lastPlayedLabel={formatLastPlayed(prefs.lastPlayed[item.id])}
-                    onPlay={handlePlay}
-                    onDetails={setDetailsItem}
-                    onToggleFavorite={handleToggleFavorite}
-                  />
-                ))}
-              </AnimatePresence>
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeFilterPill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                        className="absolute inset-0 rounded-xl border border-accent/35 bg-accent/15 shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      {tab.icon}
+                      <span>{tab.label}</span>
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] transition-colors ${
+                          isActive ? 'bg-accent/20 text-accent' : 'bg-surface text-muted'
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-line bg-card/50 px-6 py-16 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-surface text-muted">
-                {activeTab === 'app' ? (
-                  <AppWindow className="h-6 w-6" />
-                ) : activeTab === 'favorites' ? (
-                  <Star className="h-6 w-6" />
-                ) : (
-                  <Search className="h-6 w-6" />
-                )}
+
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 sm:w-64 sm:flex-none">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search games or apps..."
+                  aria-label="Search games or apps"
+                  className="h-[38px] w-full rounded-xl border border-line bg-card/90 pl-9 pr-8 text-sm text-fg backdrop-blur-md transition-colors placeholder:text-muted/80 hover:border-line-strong focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/20"
+                />
+                <AnimatePresence>
+                  {query && (
+                    <motion.button
+                      type="button"
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.6, opacity: 0 }}
+                      transition={{ duration: 0.14 }}
+                      onClick={() => setQuery('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-muted hover:bg-surface hover:text-fg"
+                      aria-label="Clear search"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </motion.button>
+                  )}
+                </AnimatePresence>
               </div>
-              <h2 className="mt-4 font-display text-lg font-bold text-fg">
-                {activeTab === 'app' && !query
-                  ? 'No apps added yet'
-                  : activeTab === 'favorites' && !query
-                    ? 'No favorites yet'
-                    : 'No matching titles'}
-              </h2>
-              <p className="mt-1.5 max-w-sm text-sm text-muted">
-                {activeTab === 'app' && !query
-                  ? 'Apps added to src/data/catalog.ts will show up right here automatically.'
-                  : activeTab === 'favorites' && !query
-                    ? 'Tap the star icon on any game or app card to pin it here.'
-                    : 'Try clearing your search or switching to a different filter.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setActiveTab('all');
-                }}
-                className="mt-5 rounded-xl border border-line bg-elevated px-4 py-2 text-xs font-semibold text-fg transition-colors hover:bg-surface"
-              >
-                Show all titles
-              </button>
-            </div>
-          )}
-        </section>
-      </main>
 
-      {/* Footer */}
-      <footer className="border-t border-line/70 bg-backdrop/70">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6">
-          <p>
-            Built by <span className="font-semibold text-fg">{OWNER.name}</span> - New games and
-            apps live in{' '}
-            <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] text-fg/85">
-              src/data/catalog.ts
-            </code>
-          </p>
-          <div className="flex items-center gap-4">
-            <a
-              href={OWNER.portfolioUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-fg"
-            >
-              <Globe className="h-3.5 w-3.5" />
-              Portfolio
-            </a>
-            <a
-              href={OWNER.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-fg"
-            >
-              <GitHubIcon className="h-3.5 w-3.5" />
-              GitHub
-            </a>
+              <SortMenu value={sortBy} onChange={setSortBy} />
+            </div>
+          </motion.section>
+
+          {/* Grid */}
+          <section className="mt-6">
+            {filteredItems.length > 0 ? (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <AnimatePresence mode="popLayout">
+                  {filteredItems.map((item, idx) => (
+                    <ItemCard
+                      key={item.id}
+                      item={item}
+                      index={idx}
+                      isFavorite={prefs.favorites.includes(item.id)}
+                      lastPlayedLabel={formatLastPlayed(prefs.lastPlayed[item.id])}
+                      onPlay={handlePlay}
+                      onDetails={setDetailsItem}
+                      onToggleFavorite={handleToggleFavorite}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-line-strong/70 bg-card/55 px-6 py-16 text-center backdrop-blur-sm"
+              >
+                <motion.div
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
+                  className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface text-accent shadow-sm"
+                >
+                  {activeTab === 'app' ? (
+                    <AppWindow className="h-6 w-6" />
+                  ) : activeTab === 'favorites' ? (
+                    <Star className="h-6 w-6 text-amber-400" />
+                  ) : (
+                    <Search className="h-6 w-6" />
+                  )}
+                </motion.div>
+                <h2 className="mt-4 font-display text-lg font-bold text-fg">
+                  {activeTab === 'app' && !query
+                    ? 'No apps added yet'
+                    : activeTab === 'favorites' && !query
+                      ? 'No favorites yet'
+                      : 'No matching titles'}
+                </h2>
+                <p className="mt-1.5 max-w-sm text-sm text-muted">
+                  {activeTab === 'app' && !query
+                    ? 'New apps will appear right here as soon as they are published to the library.'
+                    : activeTab === 'favorites' && !query
+                      ? 'Tap the star icon on any game or app card to pin it here for quick access.'
+                      : 'Try clearing your search or switching to a different filter.'}
+                </p>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => {
+                    setQuery('');
+                    setActiveTab('all');
+                    setSortBy('default');
+                  }}
+                  className="mt-5 rounded-xl border border-line bg-elevated px-4 py-2 text-xs font-semibold text-fg transition-colors hover:border-accent/40 hover:bg-surface"
+                >
+                  Show all titles
+                </motion.button>
+              </motion.div>
+            )}
+          </section>
+        </main>
+
+        {/* Footer */}
+        <footer className="border-t border-line/70 bg-backdrop/75 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6">
+            <p>
+              Built by <span className="font-semibold text-fg">{OWNER.name}</span>
+            </p>
+            <div className="flex items-center gap-4">
+              <a
+                href={OWNER.portfolioUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-fg"
+              >
+                <Globe className="h-3.5 w-3.5" />
+                Portfolio
+              </a>
+              <a
+                href={OWNER.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-fg"
+              >
+                <GitHubIcon className="h-3.5 w-3.5" />
+                GitHub
+              </a>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       {/* Modals / Overlays */}
       <AnimatePresence>
@@ -386,15 +489,22 @@ export function App() {
             item={detailsItem}
             onClose={() => setDetailsItem(null)}
             onPlay={handlePlay}
+            onCopied={(title) => pushToast(`Copied ${title} link`, 'success')}
           />
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {playingItem && (
-          <EmbeddedPlayer item={playingItem} onClose={handleClosePlayer} />
+          <EmbeddedPlayer
+            item={playingItem}
+            onClose={handleClosePlayer}
+            onReloaded={(title) => pushToast(`Reloading ${title}...`, 'info')}
+          />
         )}
       </AnimatePresence>
+
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 }
