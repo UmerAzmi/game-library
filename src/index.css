@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --color-accent-rgb: 99 102 241;
+  --bg-backdrop-rgb: 6 8 11;
+  --bg-ink-rgb: 10 13 18;
+  --bg-surface-rgb: 15 20 28;
+  --bg-card-rgb: 18 24 34;
+  --bg-elevated-rgb: 26 34 46;
+  --border-line-rgb: 38 49 65;
+  --fg-rgb: 243 246 250;
+  --fg-muted-rgb: 148 163 184;
+  --card-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75);
+  --ambient-top: radial-gradient(70% 45% at 50% 0%, rgba(99, 102, 241, 0.14), transparent 72%);
+  --ambient-left: radial-gradient(35% 35% at 12% 22%, rgba(244, 63, 94, 0.08), transparent 70%);
+  --ambient-right: radial-gradient(35% 35% at 88% 28%, rgba(57, 255, 94, 0.07), transparent 70%);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-accent-rgb: 79 70 229;
+  --bg-backdrop-rgb: 241 243 247;
+  --bg-ink-rgb: 248 249 252;
+  --bg-surface-rgb: 232 236 243;
+  --bg-card-rgb: 255 255 255;
+  --bg-elevated-rgb: 243 245 249;
+  --border-line-rgb: 214 221 232;
+  --fg-rgb: 15 23 42;
+  --fg-muted-rgb: 90 104 126;
+  --card-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.14);
+  --ambient-top: radial-gradient(70% 45% at 50% 0%, rgba(79, 70, 229, 0.1), transparent 72%);
+  --ambient-left: radial-gradient(35% 35% at 12% 22%, rgba(244, 63, 94, 0.07), transparent 70%);
+  --ambient-right: radial-gradient(35% 35% at 88% 28%, rgba(16, 185, 129, 0.07), transparent 70%);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: rgb(var(--bg-backdrop-rgb));
+  color: rgb(var(--fg-rgb));
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background-image: var(--ambient-top), var(--ambient-left), var(--ambient-right);
+  background-attachment: fixed;
+}
+
+.shadow-card {
+  box-shadow: var(--card-shadow);
+}
+
+/* Circular view transition reveal for theme toggle */
+html[data-theme-transition="true"]::view-transition-old(root),
+html[data-theme-transition="true"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition="true"]::view-transition-new(root) {
+  animation: theme-reveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--theme-x, 90%) var(--theme-y, 36px));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 90%) var(--theme-y, 36px));
+  }
+}
+
+.subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+:root[data-theme="light"] .subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
