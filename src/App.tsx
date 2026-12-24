@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { CATALOG_ITEMS, OWNER } from './data/catalog';
 import { Header } from './components/Header';
 import { ItemCard } from './components/ItemCard';
-import { EmbeddedPlayer } from './components/EmbeddedPlayer';
 import { DetailsModal } from './components/DetailsModal';
 import { GitHubIcon } from './components/GitHubIcon';
 import { SortMenu, type SortOption } from './components/SortMenu';
@@ -60,7 +59,6 @@ export function App() {
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [sortBy, setSortBy] = useState<SortOption>('default');
   const [query, setQuery] = useState('');
-  const [playingItem, setPlayingItem] = useState<CatalogItem | null>(null);
   const [detailsItem, setDetailsItem] = useState<CatalogItem | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const toastIdRef = useRef(0);
@@ -103,13 +101,13 @@ export function App() {
     }
   }, [prefs]);
 
-  // Support deep link hash such as #play=blind-buzzer
+  // Support deep link hash such as #play=blind-buzzer by launching directly
   useEffect(() => {
     const applyHash = () => {
       const match = window.location.hash.match(/^#play=([a-z0-9-]+)$/i);
       if (!match) return;
       const found = CATALOG_ITEMS.find((item) => item.id === match[1]);
-      if (found) setPlayingItem(found);
+      if (found) window.location.assign(found.liveUrl);
     };
     applyHash();
     window.addEventListener('hashchange', applyHash);
@@ -148,27 +146,23 @@ export function App() {
   };
 
   const handlePlay = useCallback((item: CatalogItem) => {
-    setPrefs((prev) => ({
-      ...prev,
-      lastPlayed: {
-        ...prev.lastPlayed,
-        [item.id]: new Date().toISOString(),
-      },
-    }));
+    setPrefs((prev) => {
+      const next: LibraryPrefs = {
+        ...prev,
+        lastPlayed: {
+          ...prev.lastPlayed,
+          [item.id]: new Date().toISOString(),
+        },
+      };
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
 
-    if (item.embeddable) {
-      setPlayingItem(item);
-      window.history.replaceState(null, '', `#play=${item.id}`);
-    } else {
-      window.open(item.liveUrl, '_blank', 'noopener,noreferrer');
-    }
-  }, []);
-
-  const handleClosePlayer = useCallback(() => {
-    setPlayingItem(null);
-    if (window.location.hash.startsWith('#play=')) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    window.location.assign(item.liveUrl);
   }, []);
 
   const handleToggleFavorite = useCallback(
@@ -296,8 +290,7 @@ export function App() {
               transition={{ duration: 0.38, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
               className="mt-3 text-sm leading-relaxed text-muted sm:text-base"
             >
-              A curated shelf of browser games and apps. Launch anything right here or open it
-              standalone to install offline.
+              A curated shelf of browser games and apps, ready to launch and install offline.
             </motion.p>
           </section>
 
@@ -490,16 +483,6 @@ export function App() {
             onClose={() => setDetailsItem(null)}
             onPlay={handlePlay}
             onCopied={(title) => pushToast(`Copied ${title} link`, 'success')}
-          />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {playingItem && (
-          <EmbeddedPlayer
-            item={playingItem}
-            onClose={handleClosePlayer}
-            onReloaded={(title) => pushToast(`Reloading ${title}...`, 'info')}
           />
         )}
       </AnimatePresence>

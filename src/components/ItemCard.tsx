@@ -226,7 +226,7 @@ export function ItemCard({
           </motion.button>
         </Tooltip>
 
-        <Tooltip label="Open standalone">
+        <Tooltip label="Open in new tab">
           <motion.a
             whileTap={{ scale: 0.94 }}
             href={item.liveUrl}

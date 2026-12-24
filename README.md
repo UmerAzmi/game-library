@@ -1,6 +1,6 @@
 # UA Game Library
 
-A single hub for games and apps built by **Umer Azmi**. Every title launches right inside the built-in player view (or standalone in a new tab so you can install each PWA offline).
+A single hub for games and apps built by **Umer Azmi**. Clicking **Play Now** launches each title directly so you get the full game experience and offline PWA support right away.
 
 ## Included right now
 
@@ -9,12 +9,11 @@ A single hub for games and apps built by **Umer Azmi**. Every title launches rig
 
 ## Features
 
-- Play any attached game right inside the library using the embedded player (with reload, fullscreen, and standalone open buttons)
-- Direct standalone links to install each game as an offline PWA
-- Search and filter tabs for All, Games, Apps, and Favorites
-- Details drawer showing modes, player count, offline support, and shareable links
-- Dark and light theme toggle with circular view transition
-- Deep links to jump straight into a title (for example `#play=blind-buzzer` or `#play=undercover-imposter-game`)
+- Direct launch into the full game or app (plus a quick open-in-new-tab button on every card)
+- Search, sort menu, and sliding filter tabs for All, Games, Apps, and Favorites
+- Details modal showing modes, player count, offline support, and shareable links
+- Dark and light theme toggle with animated sun/moon icon and circular view transition
+- Deep links to launch a title straight away (for example `#play=blind-buzzer` or `#play=undercover-imposter-game`)
 - Installable as a PWA
 
 ## Adding a new game or app
