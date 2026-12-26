@@ -5,6 +5,7 @@ import {
   Info,
   Star,
   Users,
+  MonitorSmartphone,
   WifiOff,
   Clock,
 } from 'lucide-react';
@@ -109,7 +110,7 @@ export function ItemCard({
             style={{
               boxShadow: `0 10px 28px -12px rgba(${item.accentRgb}, 0.6)`,
             }}
-            aria-label={`Play ${item.title}`}
+            aria-label={item.kind === 'game' ? `Play ${item.title}` : `Launch ${item.title}`}
           >
             <img
               src={item.icon}
@@ -174,7 +175,11 @@ export function ItemCard({
       {/* Meta badges */}
       <div className="relative mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface/80 px-2.5 py-1 transition-colors group-hover:border-line-strong/80">
-          <Users className="h-3.5 w-3.5 text-fg/70" />
+          {item.kind === 'game' ? (
+            <Users className="h-3.5 w-3.5 text-fg/70" />
+          ) : (
+            <MonitorSmartphone className="h-3.5 w-3.5 text-fg/70" />
+          )}
           {item.players}
         </span>
 
@@ -213,7 +218,7 @@ export function ItemCard({
           {item.kind === 'game' ? 'Play Now' : 'Launch'}
         </motion.button>
 
-        <Tooltip label="Modes & info">
+        <Tooltip label={item.kind === 'game' ? 'Modes & info' : 'Features & info'}>
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}

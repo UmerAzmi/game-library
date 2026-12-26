@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/imposter.png', 'icons/blind-buzzer.png'],
+      includeAssets: ['favicon.svg', 'icons/imposter.png', 'icons/blind-buzzer.png', 'icons/spendlens.png'],
       manifest: {
         name: 'UA Game Library',
         short_name: 'Game Library',

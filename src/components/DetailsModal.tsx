@@ -6,6 +6,7 @@ import {
   Check,
   Link2,
   Users,
+  MonitorSmartphone,
   WifiOff,
   Calendar,
 } from 'lucide-react';
@@ -125,7 +126,11 @@ export function DetailsModal({ item, onClose, onPlay, onCopied }: DetailsModalPr
 
         <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1">
-            <Users className="h-3.5 w-3.5" />
+            {item.kind === 'game' ? (
+              <Users className="h-3.5 w-3.5" />
+            ) : (
+              <MonitorSmartphone className="h-3.5 w-3.5" />
+            )}
             {item.players}
           </span>
           {item.isOfflinePwa && (

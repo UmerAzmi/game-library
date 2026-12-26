@@ -4,8 +4,9 @@ A single hub for games and apps built by **Umer Azmi**. Clicking **Play Now** la
 
 ## Included right now
 
-1. **Undercover: The Imposter Game** - [Play live](https://umerazmi.github.io/undercover-imposter-game/) | [GitHub repo](https://github.com/UmerAzmi/undercover-imposter-game)
-2. **Blind Buzzer Pro** - [Play live](https://umerazmi.github.io/blind-buzzer/) | [GitHub repo](https://github.com/UmerAzmi/blind-buzzer)
+1. **Undercover: The Imposter Game** (Game) - [Play live](https://umerazmi.github.io/undercover-imposter-game/) | [GitHub repo](https://github.com/UmerAzmi/undercover-imposter-game)
+2. **Blind Buzzer Pro** (Game) - [Play live](https://umerazmi.github.io/blind-buzzer/) | [GitHub repo](https://github.com/UmerAzmi/blind-buzzer)
+3. **SpendLens** (App) - [Open live](https://umerazmi.github.io/spendlens/) | [GitHub repo](https://github.com/UmerAzmi/spendlens)
 
 ## Features
 

@@ -64,6 +64,34 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     embeddable: true,
     addedDate: '2026-12-24',
   },
+  {
+    id: 'spendlens',
+    title: 'SpendLens',
+    shortTitle: 'SpendLens',
+    kind: 'app',
+    tagline: 'Offline tracker that unifies bank, credit card, and UPI statements.',
+    description:
+      'Juggling multiple bank accounts, credit cards, and UPI apps makes it hard to see where money actually went. SpendLens parses PDF, CSV, and Excel statements locally on your device into one searchable view with zero uploads, accounts, or servers.',
+    liveUrl: 'https://umerazmi.github.io/spendlens/',
+    repoUrl: 'https://github.com/UmerAzmi/spendlens',
+    icon: './icons/spendlens.png',
+    accentHex: '#10b981',
+    accentRgb: '16 185 129',
+    players: 'Web & Android',
+    category: 'Finance',
+    tags: ['Finance', 'Offline', 'Local-Only'],
+    features: [
+      '100% Local Parsing - PDF, CSV, and Excel statements stay on your device',
+      'Multi-Source Reconciliation - Combines bank accounts, credit cards, and UPI apps',
+      'People & Shops - Search, sort, and merge duplicate merchant names',
+      'Paid For Others - Track payments made on behalf of friends or family',
+      'Overlap-Safe Imports - Stack monthly statements without duplicates',
+      'Portable Exports - Save or export JSON, Excel, CSV, and HTML reports',
+    ],
+    isOfflinePwa: true,
+    embeddable: false,
+    addedDate: '2026-12-26',
+  },
 ];
 
 export const OWNER = {
