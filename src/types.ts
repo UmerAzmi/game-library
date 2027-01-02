@@ -12,6 +12,8 @@ export interface CatalogItem {
   icon: string;
   accentHex: string;
   accentRgb: string;
+  accentTextLight: string;
+  onAccent: string;
   players: string;
   category: string;
   tags: string[];

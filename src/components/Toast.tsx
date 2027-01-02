@@ -25,11 +25,11 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
         {toasts.map((toast) => {
           const icon =
             toast.tone === 'success' ? (
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="tone-ok h-3.5 w-3.5" />
             ) : toast.tone === 'error' ? (
-              <AlertCircle className="h-3.5 w-3.5 text-rose-400" />
+              <AlertCircle className="tone-err h-3.5 w-3.5" />
             ) : (
-              <Info className="h-3.5 w-3.5 text-cyan-400" />
+              <Info className="tone-info h-3.5 w-3.5" />
             );
 
           const ringClass =
@@ -39,6 +39,13 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
                 ? 'border-rose-500/35'
                 : 'border-line';
 
+          const barClass =
+            toast.tone === 'success'
+              ? 'bg-emerald-400/75'
+              : toast.tone === 'error'
+                ? 'bg-rose-400/75'
+                : 'bg-cyan-400/75';
+
           return (
             <motion.div
               key={toast.id}
@@ -47,7 +54,7 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-              className={`pointer-events-auto flex items-center gap-2.5 rounded-2xl border bg-card/95 px-3.5 py-2.5 text-xs font-medium text-fg shadow-xl backdrop-blur-xl ${ringClass}`}
+              className={`pointer-events-auto relative flex items-center gap-2.5 overflow-hidden rounded-2xl border bg-card/95 px-3.5 py-2.5 text-xs font-medium text-fg shadow-xl backdrop-blur-xl ${ringClass}`}
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface">
                 {icon}
@@ -56,11 +63,15 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
               <button
                 type="button"
                 onClick={() => onDismiss(toast.id)}
-                className="ml-1 rounded-md p-0.5 text-muted transition-colors hover:bg-surface hover:text-fg"
+                className="ml-1 rounded-md p-1 text-muted transition-colors hover:bg-surface hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/45"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3 w-3" />
               </button>
+              <span
+                aria-hidden="true"
+                className={`toast-bar absolute inset-x-0 bottom-0 h-[2px] ${barClass}`}
+              />
             </motion.div>
           );
         })}

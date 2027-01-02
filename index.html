@@ -9,15 +9,34 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta
       name="description"
-      content="UA Game Library - Launch browser games and apps directly, ready for offline play."
+      content="UA Game Library - Launch browser games and apps directly from one centralized hub."
     />
+    <meta property="og:title" content="UA Game Library - Games & Apps" />
+    <meta
+      property="og:description"
+      content="Launch browser games and apps directly from one centralized hub."
+    />
+    <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ua-library-theme');
+          if (saved === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#f4f6fa');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>UA Game Library - Games &amp; Apps</title>
   </head>
   <body>

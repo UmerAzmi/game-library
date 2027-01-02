@@ -1,7 +1,7 @@
 import type { CatalogItem } from '../types';
 
 /**
- * Add any new game or app here and drop its icon in /public/icons/.
+ * Add any new game or app here and drop its optimized icon in /public/icons/.
  * Both games and apps automatically show up in the library grid, search, and filters.
  */
 export const CATALOG_ITEMS: CatalogItem[] = [
@@ -15,9 +15,11 @@ export const CATALOG_ITEMS: CatalogItem[] = [
       'Pass the phone around the room: everyone holds to reveal their secret word, except the undercover imposter who has to bluff their way through. Once the round timer rings, vote anonymously or as a group to unmask them.',
     liveUrl: 'https://umerazmi.github.io/undercover-imposter-game/',
     repoUrl: 'https://github.com/UmerAzmi/undercover-imposter-game',
-    icon: './icons/imposter.png',
+    icon: './icons/imposter.webp',
     accentHex: '#f43f5e',
     accentRgb: '244 63 94',
+    accentTextLight: '#be123c',
+    onAccent: '#05080b',
     players: '3-12 players',
     category: 'Party',
     tags: ['Social Deduction', 'Pass & Play', 'Party'],
@@ -43,9 +45,11 @@ export const CATALOG_ITEMS: CatalogItem[] = [
       'Stop the clock purely on instinct with no ticking numbers to help you. Built with 9 distinct game modes for solo streaks, pass-and-play nights, and head-to-head team battles, all working offline.',
     liveUrl: 'https://umerazmi.github.io/blind-buzzer/',
     repoUrl: 'https://github.com/UmerAzmi/blind-buzzer',
-    icon: './icons/blind-buzzer.png',
+    icon: './icons/blind-buzzer.webp',
     accentHex: '#39ff5e',
     accentRgb: '57 255 94',
+    accentTextLight: '#15803d',
+    onAccent: '#05080b',
     players: '1-10 players',
     category: 'Reflex',
     tags: ['Timing', 'Solo & Teams', '9 Modes'],
@@ -65,6 +69,36 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     addedDate: '2026-12-24',
   },
   {
+    id: 'slapstick-studio',
+    title: 'Slapstick Studio',
+    shortTitle: 'Slapstick Studio',
+    kind: 'game',
+    tagline: 'Goofy 2D cartoon physics toybox with flying chappals, cream pies, and ragdoll reactions.',
+    description:
+      'A playful 2D cartoon physics room built for pure slapstick chaos. Flop and bonk a bounce-back ragdoll with 9 silly props, trigger animated crying and dizzy expressions, interact with room items, and swap between Sunlit Room and Cozy Night Attic themes.',
+    liveUrl: 'https://umerazmi.github.io/slapstick-studio/',
+    repoUrl: 'https://github.com/UmerAzmi/slapstick-studio',
+    icon: './icons/slapstick-studio.webp',
+    accentHex: '#f0543c',
+    accentRgb: '240 84 60',
+    accentTextLight: '#b91c1c',
+    onAccent: '#05080b',
+    players: '1 player',
+    category: 'Sandbox',
+    tags: ['Physics', 'Sandbox', '2D Cartoon'],
+    features: [
+      'Bounce-Back Ragdoll - Stands on the rug, tumbles when bonked, and springs back up',
+      '9 Slapstick Toys - Chappal, cream pie, pillow, water balloon, rubber chicken, foam hammer, boxing glove, confetti cannon, and grab & fling',
+      'Persistent Floor Props - Grab and re-throw the last 5 solid items left on the floor',
+      'Animated Expressions - Auto reactions or manual triggers for cry, shock, dizzy, angry, blush, and happy',
+      'Interactive Room & Audio - Gravity switches, room quake, wash room, snapshots, and cartoon sound effects',
+      'Local Custom Faces - Add a guest photo directly in your browser without uploading anything',
+    ],
+    isOfflinePwa: false,
+    embeddable: true,
+    addedDate: '2027-01-02',
+  },
+  {
     id: 'spendlens',
     title: 'SpendLens',
     shortTitle: 'SpendLens',
@@ -74,9 +108,11 @@ export const CATALOG_ITEMS: CatalogItem[] = [
       'Juggling multiple bank accounts, credit cards, and UPI apps makes it hard to see where money actually went. SpendLens parses PDF, CSV, and Excel statements locally on your device into one searchable view with zero uploads, accounts, or servers.',
     liveUrl: 'https://umerazmi.github.io/spendlens/',
     repoUrl: 'https://github.com/UmerAzmi/spendlens',
-    icon: './icons/spendlens.png',
+    icon: './icons/spendlens.webp',
     accentHex: '#10b981',
     accentRgb: '16 185 129',
+    accentTextLight: '#047857',
+    onAccent: '#05080b',
     players: 'Web & Android',
     category: 'Finance',
     tags: ['Finance', 'Offline', 'Local-Only'],
